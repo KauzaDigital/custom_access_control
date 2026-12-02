@@ -1,0 +1,66 @@
+<odoo>
+    <record id="profile_list" model="ir.ui.view">
+        <field name="name">custom.access.profile.list</field>
+        <field name="model">custom.access.profile</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="published"/>
+                <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+    <record id="profile_form" model="ir.ui.view">
+        <field name="name">custom.access.profile.form</field>
+        <field name="model">custom.access.profile</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="company_id"/>
+                        <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="grant_group_ids" widget="many2many_tags" invisible="company_id" options="{'no_create': True}"/>
+                        <field name="published"/>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page string="Reglas de escritorio" name="desktop_rules">
+                            <field name="rule_ids">
+                                <list>
+                                    <field name="kind"/>
+                                    <field name="model_id"/>
+                                    <field name="view_id"/>
+                                    <field name="menu_id"/>
+                                    <field name="action_id"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="kind"/>
+                                        <field name="model_id" invisible="kind not in ['actions', 'binding', 'record_domain', 'deny']"/>
+                                        <field name="menu_id" invisible="kind != 'menu'"/>
+                                        <field name="view_id" invisible="kind not in ['view_hide', 'view_readonly', 'hide', 'readonly']"/>
+                                        <field name="xpath" invisible="kind not in ['hide', 'readonly']" placeholder="//field[@name='amount_total']"/>
+                                        <field name="action_id" invisible="kind not in ['binding', 'filter', 'action_domain']"/>
+                                        <field name="operation" invisible="kind not in ['record_domain', 'deny']"/>
+                                        <field name="domain" invisible="kind not in ['filter', 'action_domain', 'record_domain']"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="profile_action" model="ir.actions.act_window">
+        <field name="name">Perfiles de acceso</field>
+        <field name="res_model">custom.access.profile</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="access_menu" name="Control de accesos" groups="base.group_system" sequence="95"/>
+    <menuitem id="profile_menu" name="Perfiles" parent="access_menu" action="profile_action" groups="base.group_system"/>
+</odoo>
+
+
